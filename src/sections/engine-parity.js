@@ -261,7 +261,11 @@ import { dataTable } from './_shared/data-table.js';
 // at the F9 (Class A for the level of effort only; the network does not
 // move), so the surface stays at 233 fixtures and 22189/22189. The
 // JavaScript suite went 1588 -> 1595.
-const ENGINE_VERSION = '2.10.22';
+// 2.10.23 dates a level of effort through the links P6 probe rounds 5 and 6
+// measured and hands it back from an XER (getLevelOfEffort()); Class A for
+// the level of effort only, the network does not move, so the surface stays
+// at 233 fixtures and 22189/22189. The JavaScript suite went 1595 -> 1611.
+const ENGINE_VERSION = '2.10.23';
 
 // Layer 1 — two ports of the same algorithm, by the same author.
 const CROSSVAL_FIXTURES = 233;
@@ -269,9 +273,9 @@ const CROSSVAL_EXECUTED = 22189;
 const CROSSVAL_POSSIBLE = 22189;
 const CROSSVAL_SKIPPED = 0;
 const CROSSVAL_CLEAN_FIXTURES = 233;
-const JS_UNIT_TESTS = 1595;
-// c8 over cpm-engine.js running the crossval harness at the v2.10.22 tag,
-// measured 2026-11-28: 9,559 of 15,755 statements (60.67%).
+const JS_UNIT_TESTS = 1611;
+// c8 over cpm-engine.js running the crossval harness at the v2.10.23 tag,
+// measured 2026-11-29: 9,729 of 16,063 statements (60.57%).
 const ENGINE_STATEMENT_COVERAGE = '60%';
 
 // Layer 2 — the engine against Primavera P6 itself.
