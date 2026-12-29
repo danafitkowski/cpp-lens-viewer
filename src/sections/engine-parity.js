@@ -269,17 +269,22 @@ import { dataTable } from './_shared/data-table.js';
 // effort pass dated separately (an INFO notice in place of the fatal ALERT);
 // Class B, no computed value moves, so the surface stays at 233 fixtures and
 // 22189/22189. The JavaScript suite went 1611 -> 1617.
-const ENGINE_VERSION = '2.10.24';
+// 2.10.25 reads a calendar record P6 cannot bind (flagged p6_fallback) as
+// P6's Standard day in the day pass, and a day's working periods in time
+// order (Class A, decided by Dana; values move only on those calendars), so
+// the surface grows to 236 fixtures and 22270/22270 (F238 to F240). The
+// JavaScript suite went 1617 -> 1630.
+const ENGINE_VERSION = '2.10.25';
 
 // Layer 1 — two ports of the same algorithm, by the same author.
-const CROSSVAL_FIXTURES = 233;
-const CROSSVAL_EXECUTED = 22189;
-const CROSSVAL_POSSIBLE = 22189;
+const CROSSVAL_FIXTURES = 236;
+const CROSSVAL_EXECUTED = 22270;
+const CROSSVAL_POSSIBLE = 22270;
 const CROSSVAL_SKIPPED = 0;
-const CROSSVAL_CLEAN_FIXTURES = 233;
-const JS_UNIT_TESTS = 1617;
-// c8 over cpm-engine.js running the crossval harness at the v2.10.24 tag,
-// measured 2026-12-28: 9,749 of 16,085 statements (60.61%).
+const CROSSVAL_CLEAN_FIXTURES = 236;
+const JS_UNIT_TESTS = 1630;
+// c8 over cpm-engine.js running the crossval harness at the v2.10.25 tag,
+// measured 2026-12-29: 9,791 of 16,127 statements (60.71%).
 const ENGINE_STATEMENT_COVERAGE = '60%';
 
 // Layer 2 — the engine against Primavera P6 itself.

@@ -51,8 +51,9 @@ describe('engine parity section', () => {
     // figure cannot be updated here without the harness agreeing.
     // v2.10.1: both engines emit the signed free-float pair on completed work,
     // so the 100 mutual skips closed and every fixture is clean.
-    expect(text).toMatch(/22189 of 22189/);
-    expect(text).toMatch(/233 of 233/);
+    // v2.10.25: F238 to F240 take the surface to 236 fixtures and 22270 checks.
+    expect(text).toMatch(/22270 of 22270/);
+    expect(text).toMatch(/236 of 236/);
     expect(text).toMatch(/not a pass rate/);
   });
 
