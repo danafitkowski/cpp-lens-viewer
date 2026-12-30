@@ -462,7 +462,12 @@ describe('6. a zero-duration completion typed as a task wins a tie on the latest
   });
 
   it("a pin on the 5-day task A1, first in the file, is not the completion's: not scored", () => {
-    const r = metric(tie({ cstr_type2: 'CS_MANDSTART' }, {}), /^Critical Path Test/);
+    // CHANGED 2026-12-30: the pin moved from A1's second slot to its primary slot. A Mandatory
+    // in the second slot pins nothing now (CPP's definition as changed on 29 December 2026), so
+    // there this twin passed whichever activity the tie took. In the primary slot it pins A1,
+    // which has not started and carries no expected finish, so only FIN taken as the completion
+    // reads NOT SCORED.
+    const r = metric(tie({ cstr_type: 'CS_MANDSTART' }, {}), /^Critical Path Test/);
     expect(r.status).toBe(NOT_SCORED);
   });
 });

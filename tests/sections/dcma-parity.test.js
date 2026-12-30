@@ -8,9 +8,12 @@
 // itself against the same fixtures.
 //
 // Lens's scope (fixtures README, "Engine scope"): checks 1 to 11 are scored,
-// #12 only as a FAIL (a logic loop, or a completion pinned by a mandatory
-// constraint), so #13 and #14 are expected NOT SCORED here and #12 is expected
-// NOT SCORED unless the fixture expects FAIL. #12 is compared on status only.
+// #12 only as a FAIL on a logic loop, or on a completion pinned by a Mandatory
+// Start or Finish in its primary slot (not on work under way, nor a Mandatory
+// Finish under an expected finish in force), so #13 and #14 are expected NOT
+// SCORED here, and #12 is expected NOT SCORED unless the fixture expects a FAIL
+// that no recalculation decides (a FAIL by 'test' reads NOT SCORED here). #12
+// is compared on status only.
 //
 // One `it` per (fixture, check), so a failure names both.
 import { describe, it, expect } from 'vitest';

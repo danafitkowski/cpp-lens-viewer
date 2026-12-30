@@ -17,8 +17,8 @@ export { selectScoredProject };
 // exactly as tests/fixtures/dcma_parity/DCMA_DEFINITION.md writes them, a
 // byte-for-byte copy of CPP's shared definition. tests/sections/
 // dcma-parity.test.js holds this screen to the results worked out by hand from
-// that text on twenty-one synthetic schedules. "D0" to "D11" below are the
-// definition's common rules.
+// that text on the synthetic schedules of tests/fixtures/dcma_parity/ (thirty
+// on 30 December 2026). "D0" to "D11" below are the definition's common rules.
 //
 // D1. Ordinary activities are every type but milestones, level of effort and
 // WBS summary. Level of effort and WBS summary are never counted, and nor is a

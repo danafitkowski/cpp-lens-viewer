@@ -189,7 +189,7 @@ describe('2. rule UW: a primary Mandatory on work under way does not pin the com
     });
   }
 
-  it('the same under an expected finish in force: rule UW, NOT SCORED', () => {
+  it('the same with an expected finish filed and the option on: rule UW, NOT SCORED', () => {
     notTested(chain({ ...STARTED, cstr_type: 'CS_MANDFIN', cstr_date: DEADLINE, expect_end_date: EXPECTED },
       { options: flag('Y') }));
   });
