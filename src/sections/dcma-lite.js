@@ -246,6 +246,61 @@ function activityList(rows, max = 5) {
   return `${ids.slice(0, max).join(', ')} and ${num(ids.length - max)} more`;
 }
 
+// #12's pin (2026-12-30; CPP's definition as changed on 29 December 2026).
+// Only a Mandatory Start or Mandatory Finish in the PRIMARY slot holds the
+// completion against logic. P6 reads one in the second slot as a floor (a
+// Mandatory Start as a Start On or After, a Mandatory Finish as a Finish On or
+// After), so logic can still push the completion past it, and only a
+// recalculation can tell whether it does. Nor does the primary slot hold work
+// under way (an actual start, and not complete), which P6 schedules from its
+// actual start with the Mandatory set aside, or a Mandatory Finish on work not
+// started whose expected finish is in force, whose date P6 then reads as a
+// Finish On or Before (the CPM engine's rules SL, UW and XP, read as CPP's
+// validator reads them).
+
+/**
+ * The project's "Use Expected Finish Dates" option, read as CPP's validator
+ * reads it: the scored project's SCHEDOPTIONS row, else the table's first.
+ * sched_use_expect_end_flag N is off; Y, a blank or unrecognized flag, or no
+ * SCHEDOPTIONS table at all is on, as P6 applies them.
+ */
+function usesExpectedFinish(model, project) {
+  const rows = getTable(model, 'SCHEDOPTIONS');
+  if (rows.length === 0) return true;
+  const pid = norm(project && project.proj_id);
+  const row = rows.find(r => norm(r.proj_id) === pid) || rows[0];
+  return norm(row.sched_use_expect_end_flag).toUpperCase() !== 'N';
+}
+
+/** A readable actual start: the mark the CPM engine reads as work under way. */
+function hasActualStart(t) {
+  return dayOf(t.act_start_date) !== '';
+}
+
+/**
+ * Rule XP's condition: the option is on, and the activity carries a readable
+ * expected finish, is not complete, has no actual start, is not a start
+ * milestone and carries no As Late As Possible in either slot.
+ */
+function expectedFinishInForce(t, xfOn) {
+  return !!xfOn && dayOf(t.expect_end_date) !== '' && t.status_code !== COMPLETE && !hasActualStart(t) &&
+    norm(t.task_type) !== 'TT_Mile' && norm(t.cstr_type) !== 'CS_ALAP' && norm(t.cstr_type2) !== 'CS_ALAP';
+}
+
+/**
+ * The Mandatory Start or Finish that pins an activity against logic, by name
+ * ('Mandatory Start' or 'Mandatory Finish'), or null: the primary slot only,
+ * and not where rule UW or XP sets it aside. A finished activity keeps its
+ * pin here, so that #12 can say the pin no longer applies.
+ */
+function pinnedBy(t, xfOn) {
+  const code = norm(t.cstr_type);
+  if (!MANDATORY[code]) return null;
+  if (t.status_code !== COMPLETE && hasActualStart(t)) return null;            // rule UW: work under way
+  if (code === 'CS_MANDFIN' && expectedFinishInForce(t, xfOn)) return null;   // rule XP
+  return MANDATORY[code];
+}
+
 /**
  * The fourteen rows. Exported so the Executive Dashboard banner reads the same
  * results this page prints instead of forming a second opinion.
@@ -700,6 +755,15 @@ export function computeMetrics(file, baselineFile = null) {
   // the row FAILS: the logic runs in a loop, or the completion activity (D11)
   // is held by a Mandatory Start or Mandatory Finish, so no delay can move it.
   // A blank total float is not "zero or less": it is skipped, and said so.
+  //
+  // 2026-12-30 (CPP's definition as changed on 29 December 2026). Only the
+  // primary slot holds, and not on work under way or, for a Mandatory Finish,
+  // under an expected finish in force (pinnedBy). In the second slot P6 reads a
+  // Mandatory as a floor, which only a recalculation can test, so that
+  // completion reads NOT SCORED with the reason any completion this view
+  // cannot test gives, and so does one whose primary pin P6 sets aside. Before,
+  // the pin was read in either slot, on work under way and under an expected
+  // finish, and the row failed all three.
   const criticalCount = floatTasks.filter(t => parseFloat(t.total_float_hr_cnt) <= 0).length;
   const criticalInfo = noFloat === 0
     ? `For information, ${ofTasks(criticalCount)} have total float of zero or less`
@@ -731,7 +795,7 @@ export function computeMetrics(file, baselineFile = null) {
       completionFinish = f;
     }
   }
-  const pin = completion ? (MANDATORY[completion.cstr_type] || MANDATORY[completion.cstr_type2] || null) : null;
+  const pin = completion ? pinnedBy(completion, usesExpectedFinish(file, selection && selection.project)) : null;
   const loop = findLoop(logicRels);
   const M12 = 'Critical Path Test';
   const metric12 = loop

@@ -64,5 +64,6 @@ Synthetic schedules (no client data) with the results `references/DCMA_DEFINITIO
 | p27_finished_successor | D11, #12: a pinned finish milestone whose only successor finished out of sequence ties with an unlinked task; a link to finished work does not end its claim, so it is the completion and #12 FAILS on its pin |
 | p28_parallel_deadline | #13: a parallel interim milestone with a deadline ties with the completion but no relationship joins them; it is not the project's deadline, and with zero float #13 is NOT SCORED |
 | p29_dateless_deadline | #13: as p26, but the Finish On or Before on the feeding milestone carries no date; a constraint with no date names no deadline, and with zero float #13 is NOT SCORED |
+| p30_second_slot_mandatory | #12, #13: the completion carries a Mandatory Finish in its second slot, a working day before its logic finish. P6 reads it as a floor, so #12 is the 600-day test (PASS; a view without a recalculation reads NOT SCORED), and on work not started its date is a deadline for #13, earlier than the Must Finish By: CPLI 0.9 (FAIL) |
 
 Working-day counts assume the fixtures' calendars, which carry no holidays except the one p11_short_day tests.
